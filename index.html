@@ -1,0 +1,900 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#17152d">
+<title>ADIVÍNALO - Party Edition</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  padding:15px;
+  min-height:100vh;
+  background:linear-gradient(140deg,#17152d,#29204b,#182b46);
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+
+.container { max-width:750px; margin:auto; }
+
+h1 {
+  color:#ffd166;
+  font-size:36px;
+  margin:10px 0 3px;
+}
+
+.subtitle { color:#ccc; margin-bottom:18px; }
+
+.panel {
+  background:#ffffff12;
+  border:1px solid #ffffff25;
+  border-radius:20px;
+  padding:18px;
+  margin:12px 0;
+}
+
+h2 { color:#ffd166; }
+
+.categories {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+  text-align:left;
+}
+
+.category {
+  background:#ffffff15;
+  padding:12px;
+  border-radius:12px;
+  font-size:14px;
+}
+
+.category input {
+  accent-color:#ffd166;
+  transform:scale(1.2);
+  margin-right:7px;
+}
+
+.all-category {
+  display:block;
+  background:#ffd166;
+  color:#17152d;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+select,button {
+  border:0;
+  border-radius:12px;
+  padding:13px;
+  font-size:16px;
+}
+
+select { width:100%; margin:7px 0; }
+
+button {
+  cursor:pointer;
+  font-weight:bold;
+}
+
+button:active { transform:scale(.97); }
+
+.start {
+  width:100%;
+  background:#ffd166;
+  color:#17152d;
+  margin-top:15px;
+  font-size:19px;
+}
+
+.secondary {
+  background:#ffffff22;
+  color:white;
+  margin:5px;
+}
+
+.game { display:none; }
+
+.timer {
+  font-size:42px;
+  font-weight:bold;
+  color:#ffd166;
+  margin:5px;
+}
+
+.score {
+  display:flex;
+  justify-content:space-around;
+  gap:10px;
+  font-size:17px;
+  margin:10px 0;
+}
+
+.word {
+  background:white;
+  color:#17152d;
+  border-radius:22px;
+  min-height:210px;
+  padding:15px;
+  margin:15px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+.word h2 {
+  color:#777;
+  font-size:16px;
+  margin:5px;
+}
+
+.word p {
+  font-size:clamp(30px,7vw,50px);
+  font-weight:900;
+  overflow-wrap:anywhere;
+  margin:12px 0;
+}
+
+.buttons {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.correct,.pass {
+  min-height:70px;
+  color:white;
+  font-size:18px;
+}
+
+.correct { background:#20bd79; }
+.pass { background:#e95460; }
+
+.small {
+  font-size:12px;
+  color:#c9c4df;
+}
+
+.sensor-status {
+  background:#ffffff15;
+  padding:10px;
+  border-radius:10px;
+  margin:10px 0;
+  font-size:13px;
+}
+
+.result { display:none; }
+
+.result-number {
+  font-size:65px;
+  color:#ffd166;
+  font-weight:bold;
+}
+
+#teamName { color:#ffd166; font-weight:bold; }
+
+@media (orientation:landscape) and (max-height:600px) {
+  body { padding:5px; }
+  .container { max-width:1000px; }
+  h1 { font-size:23px; margin:2px; }
+  .subtitle { font-size:11px; margin:2px; }
+  .panel { padding:8px; margin:3px; }
+
+  #game {
+    display:none;
+  }
+
+  #game[style*="block"] {
+    display:grid !important;
+    grid-template-columns:1fr 2fr 1fr;
+    grid-template-rows:auto 1fr auto;
+    gap:6px;
+    align-items:center;
+  }
+
+  #game .score {
+    grid-column:1;
+    grid-row:1;
+    display:flex;
+    flex-direction:column;
+    font-size:14px;
+  }
+
+  #game .timer {
+    grid-column:1;
+    grid-row:2;
+    font-size:34px;
+  }
+
+  #game .word {
+    grid-column:2;
+    grid-row:1 / 4;
+    min-height:180px;
+    margin:0;
+  }
+
+  #game .buttons {
+    grid-column:3;
+    grid-row:1 / 3;
+    display:flex;
+    flex-direction:column;
+  }
+
+  #game .buttons button { min-height:65px; }
+
+  #game .small {
+    grid-column:1;
+    grid-row:3;
+    font-size:10px;
+  }
+
+  #game #pauseBtn {
+    grid-column:3;
+    grid-row:3;
+  }
+
+  #game .sensor-status {
+    grid-column:1 / 4;
+    margin:0;
+    padding:5px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🎉 ¡ADIVÍNALO!</h1>
+<div class="subtitle">PARTY EDITION · NAVIDAD Y AÑO NUEVO</div>
+
+<!-- CONFIGURACIÓN -->
+
+<div id="setup" class="panel">
+
+<h2>🎯 Categorías</h2>
+
+<label class="category all-category">
+  <input type="checkbox" id="allCategories" checked>
+  🎲 TODAS LAS CATEGORÍAS
+</label>
+
+<div id="categoryList" class="categories"></div>
+
+<h2>⏱️ Tiempo</h2>
+<select id="duration">
+  <option value="60">1 minuto</option>
+  <option value="90">1 minuto y 30 segundos</option>
+</select>
+
+<h2>👥 Modalidad</h2>
+<select id="mode">
+  <option value="solo">Individual</option>
+  <option value="teams">Dos equipos</option>
+</select>
+
+<button class="start" onclick="startGame()">
+🚀 EMPEZAR A JUGAR
+</button>
+
+</div>
+
+<!-- JUEGO -->
+
+<div id="game" class="game panel">
+
+<div class="score">
+  <div>🏆 Aciertos: <b id="points">0</b></div>
+  <div>⏭️ Pasadas: <b id="skips">0</b></div>
+  <div id="teamName"></div>
+</div>
+
+<div class="timer" id="timer">01:00</div>
+
+<div class="word">
+  <h2 id="categoryName">ANIMALES</h2>
+  <p id="currentWord">LEÓN</p>
+</div>
+
+<div class="buttons">
+  <button class="pass" onclick="nextWord(false)">
+    ⬇️ PASAR
+  </button>
+
+  <button class="correct" onclick="nextWord(true)">
+    ⬆️ CORRECTO
+  </button>
+</div>
+
+<div class="sensor-status" id="sensorStatus">
+  📱 Activa el control por movimiento para jugar inclinando el móvil.
+</div>
+
+<p class="small">
+  Móvil horizontal y pantalla mirando hacia tus compañeros.
+</p>
+
+<button class="secondary" onclick="pauseGame()" id="pauseBtn">
+⏸️ PAUSAR
+</button>
+
+<button class="secondary" onclick="toggleSensor()" id="sensorBtn">
+📱 ACTIVAR MOVIMIENTO
+</button>
+
+<button class="secondary" onclick="flipSensor()">
+🔄 INVERTIR MOVIMIENTOS
+</button>
+
+</div>
+
+<!-- RESULTADOS -->
+
+<div id="result" class="panel result">
+<h2 id="resultTitle">🎊 ¡TIEMPO!</h2>
+<p>ACIERTOS</p>
+<div class="result-number" id="finalPoints">0</div>
+<p id="finalSkips"></p>
+<div id="teamResults"></div>
+
+<button class="start" id="nextTurnBtn" onclick="nextTeamTurn()">
+SIGUIENTE EQUIPO
+</button>
+
+<button class="secondary" onclick="startGame()">
+🔄 NUEVA PARTIDA
+</button>
+
+<button class="secondary" onclick="backToMenu()">
+VOLVER AL MENÚ
+</button>
+</div>
+
+</div>
+
+<script>
+
+// ==========================================
+// BANCO DE PALABRAS
+// ==========================================
+
+const words = {
+
+"🐶 Animales": [
+"León","Tigre","Elefante","Jirafa","Pingüino",
+"Cocodrilo","Delfín","Tiburón","Canguro","Koala",
+"Rinoceronte","Hipopótamo","Flamenco","Águila","Pulpo",
+"Serpiente","Camello","Gorila","Panda","Cebra",
+"Murciélago","Avestruz","Pavo real","Erizo","Mapache",
+"Zorro","Lobo","Oso polar","Tortuga","Camaleón",
+"Ornitorrinco","Suricata","Perezoso","Hámster","Gallina",
+"Caballo","Burro","Vaca","Cerdo","Cabra",
+"Medusa","Langosta","Foca","Nutria","Búho",
+"Ardilla","Lémur","Escorpión","Caracol","Rana",
+"Chihuahua","Loro","Gato","Abeja","Hormiga"
+],
+
+"🎬 Actores y famosos": [
+"Brad Pitt","Leonardo DiCaprio","Tom Cruise","Will Smith",
+"Johnny Depp","Dwayne Johnson","Jim Carrey","Tom Hanks",
+"Robert Downey Jr.","Morgan Freeman","Keanu Reeves",
+"Arnold Schwarzenegger","Jackie Chan","Adam Sandler",
+"Jennifer Aniston","Angelina Jolie","Julia Roberts",
+"Scarlett Johansson","Meryl Streep","Penélope Cruz",
+"Antonio Banderas","Javier Bardem","Mario Casas",
+"Elsa Pataky","Santiago Segura","Pablo Motos",
+"Shakira","Rosalía","Bad Bunny","Taylor Swift",
+"Michael Jackson","Elvis Presley","Rihanna","Beyoncé",
+"David Beckham","Cristiano Ronaldo","Lionel Messi",
+"Rafa Nadal","Fernando Alonso","Usain Bolt","MrBeast",
+"Will Ferrell","Ryan Reynolds","Zendaya","Dua Lipa",
+"Jennifer Lopez","George Clooney","Hugh Jackman",
+"Jason Statham","Rowan Atkinson","Pedro Pascal"
+],
+
+"🏠 Objetos": [
+"Paraguas","Microondas","Aspiradora","Bicicleta",
+"Ordenador","Teléfono","Televisor","Nevera",
+"Secador","Cepillo de dientes","Tostadora","Plancha",
+"Maleta","Martillo","Destornillador","Tijeras",
+"Reloj","Gafas de sol","Almohada","Colchón",
+"Ventilador","Lavadora","Lavavajillas","Linterna",
+"Altavoz","Auriculares","Mando a distancia","Calculadora",
+"Impresora","Mochila","Cámara de fotos","Candado",
+"Espejo","Sacacorchos","Cafetera","Sartén",
+"Escoba","Fregona","Percha","Cubo de basura",
+"Ratón de ordenador","Teclado","Consola","Patinete",
+"Bombilla","Abanico","Sacapuntas","Tijera de podar",
+"Despertador","Secadora","Batidora","Cargador"
+],
+
+"🎭 Películas y personajes": [
+"Harry Potter","Shrek","Spider-Man","Batman","Superman",
+"Darth Vader","Yoda","Homer Simpson","Bart Simpson",
+"Bob Esponja","Mickey Mouse","Pikachu","Mario Bros",
+"Luigi","Donkey Kong","Elsa de Frozen","Gru","Minions",
+"Jack Sparrow","Forrest Gump","Rocky Balboa","Terminator",
+"Joker","Barbie","Ken","Willy Wonka","Gandalf",
+"Frodo","Gollum","Miércoles Addams","El Grinch",
+"Simba","Scar","Buzz Lightyear","Woody","Nemo",
+"Dory","Kung Fu Panda","Rambo","John Wick",
+"Indiana Jones","King Kong","Godzilla","Mr Bean",
+"El Zorro","Catwoman","Iron Man","Thor","Hulk",
+"Deadpool","Lara Croft","Sonic","Stitch","Popeye"
+],
+
+"🍕 Comida y bebida": [
+"Pizza","Hamburguesa","Paella","Tortilla de patatas",
+"Sushi","Croquetas","Gazpacho","Jamón ibérico",
+"Churros","Tarta de chocolate","Helado","Donut",
+"Macarrones","Lasaña","Hot dog","Patatas fritas",
+"Ensaladilla rusa","Pulpo a la gallega","Kebab",
+"Nachos","Palomitas","Sandía","Piña","Coco",
+"Plátano","Aguacate","Limón","Cebolla","Ajo",
+"Brócoli","Cerveza","Café","Cola Cao","Batido",
+"Champán","Turrón","Roscón de Reyes","Polvorón",
+"Chocolate caliente","Gambas","Mejillones","Lentejas",
+"Paella de marisco","Perrito caliente","Mango",
+"Fresas","Melón","Queso","Aceitunas","Tortitas"
+],
+
+"👨‍🚒 Profesiones": [
+"Médico","Bombero","Policía","Profesor","Cocinero",
+"Astronauta","Piloto","Camarero","Fontanero",
+"Electricista","Veterinario","Dentista","Peluquero",
+"Actor","Cantante","Futbolista","Entrenador",
+"Carpintero","Mecánico","Pescador","Granjero",
+"Periodista","Fotógrafo","Abogado","Juez",
+"Arquitecto","Pintor","Mago","Payaso","Cartero",
+"Taxista","Jardinero","Científico","Detective",
+"Albañil","Modelo","DJ","Youtuber","Influencer",
+"Enfermero","Socorrista","Repartidor","Veterinario",
+"Guardia civil","Azafata","Panadero","Carnicero",
+"Fontanero","Estilista","Bailarín","Entrenador personal"
+],
+
+"⚽ Deportes": [
+"Fútbol","Baloncesto","Tenis","Natación","Boxeo",
+"Ciclismo","Esquí","Surf","Golf","Rugby",
+"Balonmano","Voleibol","Atletismo","Gimnasia",
+"Patinaje","Escalada","Judo","Karate","Pádel",
+"Ping-pong","Bádminton","Halterofilia","Piragüismo",
+"Automovilismo","Motociclismo","Béisbol","Hockey",
+"Salto de altura","Maratón","Lucha libre","Zumba",
+"Crossfit","Bolos","Dardos","Billar","Parkour"
+],
+
+"🌍 Lugares": [
+"París","Nueva York","Roma","Londres","Tokio",
+"Egipto","Amazonas","Desierto","Antártida",
+"Disneyland","Hospital","Aeropuerto","Supermercado",
+"Biblioteca","Gimnasio","Playa","Montaña",
+"Restaurante","Cine","Estadio","Zoológico",
+"Castillo","Museo","Cementerio","Discoteca",
+"Piscina","Estación de tren","Farmacia","Banco",
+"Parque de atracciones","Isla desierta","Volcán",
+"Fondo del mar","La Luna","La Casa Blanca",
+"Pirámides","Torre Eiffel","Coliseo romano",
+"Gran Muralla China","Sagrada Familia","Desierto del Sáhara"
+],
+
+"😂 Acciones y situaciones": [
+"Dormir","Roncar","Bailar flamenco","Llorar","Reír",
+"Estornudar","Toser","Cantar ópera","Hacer yoga",
+"Montar en bicicleta","Nadar","Esquiar","Cocinar",
+"Planchar","Barrer","Fregar","Conducir","Pescar",
+"Escalar","Hacer pesas","Jugar al fútbol",
+"Caminar como un pingüino","Imitar a un mono",
+"Perder el autobús","Llegar tarde","Tener hipo",
+"Comerse un limón","Pisar un Lego","Tener frío",
+"Buscar las llaves","Hablar por teléfono",
+"Discutir con un mosquito","Hacerse un selfie",
+"Tropezarse","Hacer una voltereta","Silbar",
+"Dar un abrazo","Abrir un regalo","Soplar velas",
+"Intentar ligar","Hacer una reverencia",
+"Imitar a un bebé","Correr una maratón",
+"Comer espaguetis","Bailar sevillanas","Hacer trampas",
+"Quedarse dormido en el cine","Cantar en la ducha"
+],
+
+"🎄 Navidad y Año Nuevo": [
+"Papá Noel","Rudolph","Reyes Magos","Melchor",
+"Gaspar","Baltasar","El Grinch","Árbol de Navidad",
+"Belén","Estrella de Navidad","Reno","Muérdago",
+"Campanadas","Uvas de Nochevieja","Cotillón",
+"Roscón de Reyes","Turrón","Polvorones","Villancicos",
+"Trineo","Chimenea","Regalo sorpresa","Amigo invisible",
+"Luces de Navidad","Nieve","Muñeco de nieve",
+"Carta a los Reyes","Carta a Papá Noel",
+"Brindis de Año Nuevo","Fuegos artificiales",
+"Gorro de Papá Noel","Bola de Navidad",
+"Calendario de Adviento","Bastón de caramelo",
+"Elfo de Navidad","Cena de Nochebuena","Nochevieja",
+"Resaca de Año Nuevo","Propósitos de Año Nuevo",
+"Las doce uvas","Día de Reyes","Espumillón",
+"Villancico","Pavo de Navidad","Mantecados",
+"Reunión familiar","Campanero","Reina de las nieves"
+],
+
+"🎵 Música y artistas": [
+"Shakira","Freddie Mercury","Michael Jackson","Madonna",
+"Rihanna","Eminem","Bob Marley","Elton John",
+"David Bisbal","Alejandro Sanz","Enrique Iglesias",
+"Rosalía","C. Tangana","Quevedo","Melendi",
+"Estopa","Fito","Julio Iglesias","Karol G",
+"Lady Gaga","Adele","Bruno Mars","Ed Sheeran",
+"Britney Spears","Bad Bunny","Luis Miguel",
+"Raphael","Joaquín Sabina","Camela","ABBA",
+"Coldplay","The Beatles","Queen","AC/DC",
+"Manolo García","Nino Bravo","Dani Martín",
+"Aitana","Lola Índigo","Manuel Carrasco","Pablo Alborán"
+]
+
+};
+
+// ==========================================
+// VARIABLES
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+let selected = [];
+let decks = {};
+let points = 0;
+let skips = 0;
+let timeLeft = 60;
+let duration = 60;
+let interval = null;
+let paused = false;
+let currentCategory = "";
+let mode = "solo";
+let team = 0;
+let teamScores = [0,0];
+let teamSkips = [0,0];
+let sensorActive = false;
+let inverted = false;
+let baseline = null;
+let lastMotion = 0;
+let motionAxis = "beta";
+
+// ==========================================
+// CATEGORÍAS
+// ==========================================
+
+Object.keys(words).forEach(category => {
+  const label = document.createElement("label");
+  label.className = "category";
+
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.value = category;
+
+  label.append(input, document.createTextNode(category));
+  $("categoryList").appendChild(label);
+});
+
+$("allCategories").addEventListener("change", () => {
+  $("categoryList").querySelectorAll("input")
+    .forEach(input => input.checked = false);
+});
+
+$("categoryList").addEventListener("change", () => {
+  $("allCategories").checked = false;
+});
+
+// ==========================================
+// UTILIDADES
+// ==========================================
+
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i=result.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [result[i],result[j]] = [result[j],result[i]];
+  }
+
+  return result;
+}
+
+function updateScore() {
+  $("points").textContent = points;
+  $("skips").textContent = skips;
+
+  $("teamName").textContent =
+    mode === "teams" ? "Equipo " + (team+1) : "";
+}
+
+function updateTimer() {
+  const m = Math.floor(timeLeft/60);
+  const s = timeLeft%60;
+
+  $("timer").textContent =
+    String(m).padStart(2,"0") + ":" +
+    String(s).padStart(2,"0");
+}
+
+// ==========================================
+// EMPEZAR
+// ==========================================
+
+function startGame() {
+  clearInterval(interval);
+
+  selected = $("allCategories").checked
+    ? Object.keys(words)
+    : [...$("categoryList").querySelectorAll("input:checked")]
+        .map(input => input.value);
+
+  if (!selected.length) {
+    alert("¡Selecciona alguna categoría!");
+    return;
+  }
+
+  decks = {};
+  selected.forEach(cat => decks[cat] = shuffle(words[cat]));
+
+  duration = Number($("duration").value);
+  mode = $("mode").value;
+
+  if (mode === "solo") {
+    teamScores = [0,0];
+    teamSkips = [0,0];
+    team = 0;
+  }
+
+  points = 0;
+  skips = 0;
+  timeLeft = duration;
+  paused = false;
+
+  $("setup").style.display = "none";
+  $("result").style.display = "none";
+  $("game").style.display = "block";
+
+  $("pauseBtn").textContent = "⏸️ PAUSAR";
+
+  updateScore();
+  showWord();
+  updateTimer();
+
+  if (screen.orientation?.lock) {
+    screen.orientation.lock("landscape").catch(() => {});
+  }
+
+  interval = setInterval(() => {
+    if (!paused) {
+      timeLeft--;
+      updateTimer();
+
+      if (timeLeft <= 0) endGame();
+    }
+  },1000);
+}
+
+// ==========================================
+// PALABRAS SIN REPETICIÓN
+// ==========================================
+
+function showWord() {
+  let available = selected.filter(cat => decks[cat]?.length);
+
+  if (!available.length) {
+    selected.forEach(cat => decks[cat] = shuffle(words[cat]));
+    available = [...selected];
+  }
+
+  currentCategory =
+    available[Math.floor(Math.random()*available.length)];
+
+  const word = decks[currentCategory].pop();
+
+  $("categoryName").textContent = currentCategory;
+  $("currentWord").textContent = word;
+}
+
+// ==========================================
+// CORRECTO Y PASAR
+// ==========================================
+
+function nextWord(correct) {
+  if (paused || timeLeft <= 0) return;
+
+  if (correct) {
+    points++;
+    if (mode === "teams") teamScores[team]++;
+  } else {
+    skips++;
+    if (mode === "teams") teamSkips[team]++;
+  }
+
+  updateScore();
+  showWord();
+}
+
+// ==========================================
+// TEMPORIZADOR Y PAUSA
+// ==========================================
+
+function pauseGame() {
+  if (timeLeft <= 0) return;
+
+  paused = !paused;
+
+  $("pauseBtn").textContent =
+    paused ? "▶️ CONTINUAR" : "⏸️ PAUSAR";
+}
+
+// ==========================================
+// FINAL DE RONDA
+// ==========================================
+
+function endGame() {
+  clearInterval(interval);
+
+  timeLeft = 0;
+  updateTimer();
+
+  $("game").style.display = "none";
+  $("result").style.display = "block";
+
+  $("finalPoints").textContent = points;
+  $("finalSkips").textContent = "Palabras pasadas: " + skips;
+
+  if (mode === "teams") {
+    $("resultTitle").textContent = "🏁 FIN DEL TURNO";
+    $("teamResults").innerHTML =
+      "Equipo 1: " + teamScores[0] + " puntos<br>" +
+      "Equipo 2: " + teamScores[1] + " puntos";
+
+    $("nextTurnBtn").style.display =
+      team === 0 ? "block" : "none";
+  } else {
+    $("resultTitle").textContent = "🎊 ¡TIEMPO!";
+    $("teamResults").textContent =
+      "¡Muy bien jugado!";
+    $("nextTurnBtn").style.display = "none";
+  }
+}
+
+function nextTeamTurn() {
+  team = 1;
+  $("result").style.display = "none";
+  $("game").style.display = "block";
+
+  points = 0;
+  skips = 0;
+  timeLeft = duration;
+  paused = false;
+
+  updateScore();
+  showWord();
+  updateTimer();
+
+  $("pauseBtn").textContent = "⏸️ PAUSAR";
+
+  interval = setInterval(() => {
+    if (!paused) {
+      timeLeft--;
+      updateTimer();
+      if (timeLeft <= 0) endGame();
+    }
+  },1000);
+}
+
+function backToMenu() {
+  clearInterval(interval);
+  $("result").style.display = "none";
+  $("setup").style.display = "block";
+}
+
+// ==========================================
+// SENSOR DE MOVIMIENTO
+// ==========================================
+
+// El teléfono se calibra en su posición normal.
+// Inclinarlo hacia un lado = correcto.
+// Inclinarlo hacia el otro = pasar.
+
+async function toggleSensor() {
+
+  if (sensorActive) {
+    sensorActive = false;
+    window.removeEventListener("deviceorientation",handleMotion);
+    $("sensorStatus").textContent = "📱 Control por movimiento desactivado.";
+    $("sensorBtn").textContent = "📱 ACTIVAR MOVIMIENTO";
+    return;
+  }
+
+  if (!("DeviceOrientationEvent" in window)) {
+    alert("Este dispositivo no permite detectar la orientación.");
+    return;
+  }
+
+  try {
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      const permission =
+        await DeviceOrientationEvent.requestPermission();
+
+      if (permission !== "granted") {
+        alert("Necesitamos permiso para utilizar los sensores.");
+        return;
+      }
+    }
+
+    sensorActive = true;
+    baseline = null;
+
+    window.addEventListener("deviceorientation",handleMotion);
+
+    $("sensorStatus").textContent =
+      "📱 Sensor activo. Mantén el móvil quieto para calibrarlo.";
+
+    $("sensorBtn").textContent = "📱 DESACTIVAR MOVIMIENTO";
+
+  } catch(error) {
+    alert("No se pudo activar el sensor. Utiliza los botones.");
+  }
+}
+
+function flipSensor() {
+  inverted = !inverted;
+
+  $("sensorStatus").textContent =
+    inverted
+      ? "🔄 Movimientos invertidos."
+      : "📱 Movimientos normales.";
+}
+
+function handleMotion(event) {
+  if (!sensorActive || paused || timeLeft <= 0) return;
+
+  // Usamos beta como eje principal.
+  // Gamma queda como alternativa si el dispositivo no lo proporciona.
+
+  const value = Number.isFinite(event.beta)
+    ? event.beta
+    : event.gamma;
+
+  if (!Number.isFinite(value)) return;
+
+  if (baseline === null) {
+    baseline = value;
+    $("sensorStatus").textContent =
+      "✅ Calibrado. Inclina arriba o abajo para jugar.";
+    return;
+  }
+
+  const difference = value - baseline;
+
+  // Evitar activaciones continuas.
+  if (Math.abs(difference) < 9) {
+    baseline = baseline * 0.9 + value * 0.1;
+  }
+
+  const now = Date.now();
+
+  if (now - lastMotion < 1000) return;
+
+  if (difference > 22) {
+    lastMotion = now;
+    nextWord(!inverted);
+    baseline = null;
+  }
+
+  if (difference < -22) {
+    lastMotion = now;
+    nextWord(inverted);
+    baseline = null;
+  }
+}
+
+</script>
+</body>
+</html>
